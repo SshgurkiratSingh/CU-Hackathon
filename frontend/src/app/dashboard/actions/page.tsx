@@ -87,16 +87,17 @@ export default function ActionsPage() {
   ).length;
 
   const actionOutcomeData = useMemo(
-    () => [
-      { name: "Success", value: successCount, color: "#16a34a" },
-      { name: "Failed", value: failedCount, color: "#dc2626" },
-      {
-        name: "Manual",
-        value: actions.length - automationCount,
-        color: "#2563eb",
-      },
-      { name: "Automation", value: automationCount, color: "#7c3aed" },
-    ].filter((item) => item.value > 0),
+    () =>
+      [
+        { name: "Success", value: successCount, color: "#16a34a" },
+        { name: "Failed", value: failedCount, color: "#dc2626" },
+        {
+          name: "Manual",
+          value: actions.length - automationCount,
+          color: "#2563eb",
+        },
+        { name: "Automation", value: automationCount, color: "#7c3aed" },
+      ].filter((item) => item.value > 0),
     [successCount, failedCount, actions.length, automationCount],
   );
 

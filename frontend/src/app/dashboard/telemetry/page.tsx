@@ -2,7 +2,12 @@
 
 import { useMemo, useState } from "react";
 import { Activity, Thermometer, Droplets } from "lucide-react";
-import { useTelemetrySeries, useZones, useTelemetrySensors, useSensorHistory } from "@/hooks/use-dashboard-data";
+import {
+  useTelemetrySeries,
+  useZones,
+  useTelemetrySensors,
+  useSensorHistory,
+} from "@/hooks/use-dashboard-data";
 import { useWebSocket } from "@/hooks/use-websocket";
 import {
   Card,
@@ -43,7 +48,7 @@ export default function TelemetryPage() {
   const { data: sensorHistory = [], isLoading } = useSensorHistory(
     selectedSensor,
     zoneId,
-    historyLimit
+    historyLimit,
   );
 
   const selectedZone = zones.find((z) => z.id === selectedZoneId);
@@ -61,16 +66,14 @@ export default function TelemetryPage() {
   }, [history]);
 
   const sensorHistoryChartData = useMemo(() => {
-    return [...sensorHistory]
-      .reverse()
-      .map((row) => ({
-        time: new Date(row.timestamp).toLocaleTimeString([], {
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        value: Number(row.value ?? 0),
-        zone: zones.find((z) => z.id === row.siteId)?.name || row.siteId,
-      }));
+    return [...sensorHistory].reverse().map((row) => ({
+      time: new Date(row.timestamp).toLocaleTimeString([], {
+        hour: "2-digit",
+        minute: "2-digit",
+      }),
+      value: Number(row.value ?? 0),
+      zone: zones.find((z) => z.id === row.siteId)?.name || row.siteId,
+    }));
   }, [sensorHistory, zones]);
 
   const signalCoverageData = useMemo(() => {
@@ -329,10 +332,7 @@ export default function TelemetryPage() {
                 </option>
               ))}
             </Select>
-            <Select
-              value={zoneId}
-              onChange={(e) => setZoneId(e.target.value)}
-            >
+            <Select value={zoneId} onChange={(e) => setZoneId(e.target.value)}>
               <option value="">All Zones</option>
               {zones.map((zone) => (
                 <option key={zone.id} value={zone.id}>
@@ -360,8 +360,15 @@ export default function TelemetryPage() {
                   <div className="h-80 w-full min-w-0 rounded-lg border bg-white/60 p-2">
                     <ResponsiveContainer width="100%" height="100%">
                       <LineChart data={sensorHistoryChartData}>
-                        <CartesianGrid strokeDasharray="3 3" stroke={chartGrid} />
-                        <XAxis dataKey="time" stroke={chartAxis} fontSize={11} />
+                        <CartesianGrid
+                          strokeDasharray="3 3"
+                          stroke={chartGrid}
+                        />
+                        <XAxis
+                          dataKey="time"
+                          stroke={chartAxis}
+                          fontSize={11}
+                        />
                         <YAxis stroke={chartAxis} fontSize={12} />
                         <Tooltip contentStyle={chartTooltipStyle} />
                         <Legend />
@@ -392,7 +399,8 @@ export default function TelemetryPage() {
                             {new Date(row.timestamp).toLocaleString()}
                           </td>
                           <td className="p-2">
-                            {zones.find((z) => z.id === row.siteId)?.name || row.siteId}
+                            {zones.find((z) => z.id === row.siteId)?.name ||
+                              row.siteId}
                           </td>
                           <td className="p-2 text-right font-mono">
                             {row.value.toFixed(2)}
@@ -404,7 +412,9 @@ export default function TelemetryPage() {
                   </table>
                 </div>
               ) : (
-                <p className="text-sm text-muted-foreground">No data available</p>
+                <p className="text-sm text-muted-foreground">
+                  No data available
+                </p>
               )}
             </div>
           )}

@@ -2,12 +2,25 @@
 
 import { useMemo, useState, useEffect } from "react";
 import Link from "next/link";
-import { ArrowLeft, Radio, Search, Settings2, Download, RefreshCw, Pause, Play } from "lucide-react";
+import {
+  ArrowLeft,
+  Radio,
+  Search,
+  Settings2,
+  Download,
+  RefreshCw,
+  Pause,
+  Play,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select } from "@/components/ui/select";
-import { useDevices, useRecentTopicTelemetry, useZones } from "@/hooks/use-dashboard-data";
+import {
+  useDevices,
+  useRecentTopicTelemetry,
+  useZones,
+} from "@/hooks/use-dashboard-data";
 
 function formatAgo(ts: string) {
   const diffMs = Date.now() - new Date(ts).getTime();
@@ -21,7 +34,11 @@ function formatAgo(ts: string) {
 
 export default function TopicTelemetryPage() {
   const [bufferSize, setBufferSize] = useState(400);
-  const { data: telemetry = [], isLoading, refetch } = useRecentTopicTelemetry(bufferSize);
+  const {
+    data: telemetry = [],
+    isLoading,
+    refetch,
+  } = useRecentTopicTelemetry(bufferSize);
   const { data: devices = [] } = useDevices();
   const { data: zones = [] } = useZones();
 
@@ -41,10 +58,16 @@ export default function TopicTelemetryPage() {
     return () => clearInterval(interval);
   }, [autoRefresh, refreshInterval, refetch]);
 
-  const zoneMap = useMemo(() => new Map(zones.map((zone) => [zone.id, zone.name])), [zones]);
+  const zoneMap = useMemo(
+    () => new Map(zones.map((zone) => [zone.id, zone.name])),
+    [zones],
+  );
 
   const topicDeviceMap = useMemo(() => {
-    const map = new Map<string, { deviceName: string; zoneId: string; sensorLabel: string }>();
+    const map = new Map<
+      string,
+      { deviceName: string; zoneId: string; sensorLabel: string }
+    >();
     devices.forEach((device) => {
       (device.sensors || []).forEach((sensor) => {
         map.set(sensor.mqttTopic, {
@@ -60,7 +83,9 @@ export default function TopicTelemetryPage() {
   const latestByTopic = useMemo(() => {
     const groups = new Map<string, typeof telemetry>();
     telemetry.forEach((row) => {
-      const key = row.topic || `${row.siteId}/${row.sensorType}/${row.sensorKey || "unknown"}`;
+      const key =
+        row.topic ||
+        `${row.siteId}/${row.sensorType}/${row.sensorKey || "unknown"}`;
       const current = groups.get(key) || [];
       current.push(row);
       groups.set(key, current);
@@ -68,7 +93,8 @@ export default function TopicTelemetryPage() {
 
     return Array.from(groups.entries()).map(([topicKey, rows]) => {
       const sorted = [...rows].sort(
-        (a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
+        (a, b) =>
+          new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime(),
       );
       const latest = sorted[0];
       const previous = sorted[1];
@@ -82,7 +108,8 @@ export default function TopicTelemetryPage() {
         trend: delta > 0 ? "up" : delta < 0 ? "down" : "stable",
         deviceName: linked?.deviceName || latest.deviceId || "Unknown device",
         zoneId: linked?.zoneId || latest.siteId,
-        sensorLabel: linked?.sensorLabel || latest.sensorKey || latest.sensorType,
+        sensorLabel:
+          linked?.sensorLabel || latest.sensorKey || latest.sensorType,
       };
     });
   }, [telemetry, topicDeviceMap]);
@@ -100,7 +127,11 @@ export default function TopicTelemetryPage() {
     });
 
     result.sort((a, b) => {
-      if (sortBy === "time") return new Date(b.latest.timestamp).getTime() - new Date(a.latest.timestamp).getTime();
+      if (sortBy === "time")
+        return (
+          new Date(b.latest.timestamp).getTime() -
+          new Date(a.latest.timestamp).getTime()
+        );
       if (sortBy === "value") return b.latest.value - a.latest.value;
       return a.topicKey.localeCompare(b.topicKey);
     });
@@ -110,13 +141,24 @@ export default function TopicTelemetryPage() {
 
   const activeTopics = latestByTopic.length;
   const staleTopics = latestByTopic.filter(
-    (row) => Date.now() - new Date(row.latest.timestamp).getTime() > 2 * 60 * 1000,
+    (row) =>
+      Date.now() - new Date(row.latest.timestamp).getTime() > 2 * 60 * 1000,
   ).length;
 
   const handleExport = () => {
     const csv = [
-      ["Topic", "Device", "Zone", "Sensor", "Value", "Unit", "Trend", "Delta", "Timestamp"],
-      ...filtered.map(row => [
+      [
+        "Topic",
+        "Device",
+        "Zone",
+        "Sensor",
+        "Value",
+        "Unit",
+        "Trend",
+        "Delta",
+        "Timestamp",
+      ],
+      ...filtered.map((row) => [
         row.topicKey,
         row.deviceName,
         zoneMap.get(row.zoneId) || row.zoneId,
@@ -125,10 +167,12 @@ export default function TopicTelemetryPage() {
         row.latest.unit || "",
         row.trend,
         row.delta.toFixed(2),
-        row.latest.timestamp
-      ])
-    ].map(r => r.join(",")).join("\n");
-    
+        row.latest.timestamp,
+      ]),
+    ]
+      .map((r) => r.join(","))
+      .join("\n");
+
     const blob = new Blob([csv], { type: "text/csv" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -143,49 +187,107 @@ export default function TopicTelemetryPage() {
       <header className="flex items-center justify-between rounded-2xl border bg-white p-4 shadow-sm">
         <div className="flex items-center gap-3">
           <Link href="/dashboard">
-            <Button variant="ghost" size="icon"><ArrowLeft className="h-5 w-5" /></Button>
+            <Button variant="ghost" size="icon">
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">Live Topic Telemetry</h1>
-            <p className="text-xs text-gray-500">Live topic stream with mapped device, zone, and quick insights. Showing {filtered.length} of {activeTopics} topics.</p>
+            <h1 className="text-2xl font-bold text-gray-900">
+              Live Topic Telemetry
+            </h1>
+            <p className="text-xs text-gray-500">
+              Live topic stream with mapped device, zone, and quick insights.
+              Showing {filtered.length} of {activeTopics} topics.
+            </p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <div className="inline-flex items-center gap-2 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-            <Radio className="h-3.5 w-3.5" /> {autoRefresh ? `auto-refresh ${refreshInterval}s` : "paused"}
+            <Radio className="h-3.5 w-3.5" />{" "}
+            {autoRefresh ? `auto-refresh ${refreshInterval}s` : "paused"}
           </div>
-          <Button variant="outline" size="sm" onClick={() => setShowSettings(!showSettings)}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowSettings(!showSettings)}
+          >
             <Settings2 className="h-4 w-4" />
           </Button>
-          <Button variant="outline" size="sm" onClick={() => setAutoRefresh(!autoRefresh)}>
-            {autoRefresh ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setAutoRefresh(!autoRefresh)}
+          >
+            {autoRefresh ? (
+              <Pause className="h-4 w-4" />
+            ) : (
+              <Play className="h-4 w-4" />
+            )}
           </Button>
-          <Button variant="outline" size="sm" onClick={() => refetch?.()} disabled={isLoading}>
-            <RefreshCw className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`} />
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => refetch?.()}
+            disabled={isLoading}
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${isLoading ? "animate-spin" : ""}`}
+            />
           </Button>
-          <Button variant="outline" size="sm" onClick={handleExport} disabled={filtered.length === 0}>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={handleExport}
+            disabled={filtered.length === 0}
+          >
             <Download className="h-4 w-4" />
           </Button>
         </div>
       </header>
 
       <div className="grid gap-4 md:grid-cols-3">
-        <Card><CardHeader className="pb-2"><CardTitle className="text-sm">Topics</CardTitle></CardHeader><CardContent className="text-2xl font-bold">{activeTopics}</CardContent></Card>
-        <Card><CardHeader className="pb-2"><CardTitle className="text-sm">Stale (&gt;2m)</CardTitle></CardHeader><CardContent className="text-2xl font-bold">{staleTopics}</CardContent></Card>
-        <Card><CardHeader className="pb-2"><CardTitle className="text-sm">Records (buffer)</CardTitle></CardHeader><CardContent className="text-2xl font-bold">{telemetry.length}</CardContent></Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm">Topics</CardTitle>
+          </CardHeader>
+          <CardContent className="text-2xl font-bold">
+            {activeTopics}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm">Stale (&gt;2m)</CardTitle>
+          </CardHeader>
+          <CardContent className="text-2xl font-bold">
+            {staleTopics}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-sm">Records (buffer)</CardTitle>
+          </CardHeader>
+          <CardContent className="text-2xl font-bold">
+            {telemetry.length}
+          </CardContent>
+        </Card>
       </div>
 
       <Card>
         <CardHeader className="gap-3">
           <CardTitle>Topic Insights</CardTitle>
-          
+
           {showSettings && (
             <div className="rounded-lg border bg-gray-50 p-4 space-y-3">
               <h4 className="font-medium text-sm">Display Settings</h4>
               <div className="grid gap-3 md:grid-cols-4">
                 <div>
-                  <label className="text-xs text-gray-600 mb-1 block">Display Limit</label>
-                  <Select value={displayLimit.toString()} onChange={(e) => setDisplayLimit(Number(e.target.value))}>
+                  <label className="text-xs text-gray-600 mb-1 block">
+                    Display Limit
+                  </label>
+                  <Select
+                    value={displayLimit.toString()}
+                    onChange={(e) => setDisplayLimit(Number(e.target.value))}
+                  >
                     <option value="10">10 topics</option>
                     <option value="25">25 topics</option>
                     <option value="50">50 topics</option>
@@ -195,16 +297,28 @@ export default function TopicTelemetryPage() {
                   </Select>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-600 mb-1 block">Sort By</label>
-                  <Select value={sortBy} onChange={(e) => setSortBy(e.target.value as "time" | "value" | "topic")}>
+                  <label className="text-xs text-gray-600 mb-1 block">
+                    Sort By
+                  </label>
+                  <Select
+                    value={sortBy}
+                    onChange={(e) =>
+                      setSortBy(e.target.value as "time" | "value" | "topic")
+                    }
+                  >
                     <option value="time">Latest First</option>
                     <option value="value">Highest Value</option>
                     <option value="topic">Topic Name</option>
                   </Select>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-600 mb-1 block">Refresh Interval</label>
-                  <Select value={refreshInterval.toString()} onChange={(e) => setRefreshInterval(Number(e.target.value))}>
+                  <label className="text-xs text-gray-600 mb-1 block">
+                    Refresh Interval
+                  </label>
+                  <Select
+                    value={refreshInterval.toString()}
+                    onChange={(e) => setRefreshInterval(Number(e.target.value))}
+                  >
                     <option value="3">3 seconds</option>
                     <option value="5">5 seconds</option>
                     <option value="10">10 seconds</option>
@@ -213,8 +327,13 @@ export default function TopicTelemetryPage() {
                   </Select>
                 </div>
                 <div>
-                  <label className="text-xs text-gray-600 mb-1 block">Buffer Size</label>
-                  <Select value={bufferSize.toString()} onChange={(e) => setBufferSize(Number(e.target.value))}>
+                  <label className="text-xs text-gray-600 mb-1 block">
+                    Buffer Size
+                  </label>
+                  <Select
+                    value={bufferSize.toString()}
+                    onChange={(e) => setBufferSize(Number(e.target.value))}
+                  >
                     <option value="100">100 records</option>
                     <option value="200">200 records</option>
                     <option value="400">400 records</option>
@@ -242,7 +361,9 @@ export default function TopicTelemetryPage() {
             >
               <option value="all">All zones</option>
               {zones.map((zone) => (
-                <option key={zone.id} value={zone.id}>{zone.name}</option>
+                <option key={zone.id} value={zone.id}>
+                  {zone.name}
+                </option>
               ))}
             </select>
             <Select
@@ -274,15 +395,25 @@ export default function TopicTelemetryPage() {
               </thead>
               <tbody className="divide-y">
                 {isLoading ? (
-                  <tr><td className="p-6 text-gray-500" colSpan={7}>Loading live telemetry...</td></tr>
+                  <tr>
+                    <td className="p-6 text-gray-500" colSpan={7}>
+                      Loading live telemetry...
+                    </td>
+                  </tr>
                 ) : filtered.length > 0 ? (
                   filtered.map((row) => (
                     <tr key={row.topicKey} className="hover:bg-gray-50">
-                      <td className="p-3 font-mono text-[11px] text-gray-600">{row.topicKey}</td>
+                      <td className="p-3 font-mono text-[11px] text-gray-600">
+                        {row.topicKey}
+                      </td>
                       <td className="p-3 text-gray-800">{row.deviceName}</td>
-                      <td className="p-3 text-gray-700">{zoneMap.get(row.zoneId) || row.zoneId}</td>
+                      <td className="p-3 text-gray-700">
+                        {zoneMap.get(row.zoneId) || row.zoneId}
+                      </td>
                       <td className="p-3 text-gray-700">{row.sensorLabel}</td>
-                      <td className="p-3 font-semibold text-gray-900">{row.latest.value.toFixed(2)} {row.latest.unit || ""}</td>
+                      <td className="p-3 font-semibold text-gray-900">
+                        {row.latest.value.toFixed(2)} {row.latest.unit || ""}
+                      </td>
                       <td className="p-3">
                         <Badge
                           variant="outline"
@@ -294,14 +425,21 @@ export default function TopicTelemetryPage() {
                                 : "border-gray-200 bg-gray-50 text-gray-700"
                           }
                         >
-                          {row.trend} ({row.delta >= 0 ? "+" : ""}{row.delta.toFixed(2)})
+                          {row.trend} ({row.delta >= 0 ? "+" : ""}
+                          {row.delta.toFixed(2)})
                         </Badge>
                       </td>
-                      <td className="p-3 text-gray-600">{formatAgo(row.latest.timestamp)}</td>
+                      <td className="p-3 text-gray-600">
+                        {formatAgo(row.latest.timestamp)}
+                      </td>
                     </tr>
                   ))
                 ) : (
-                  <tr><td className="p-6 text-gray-500" colSpan={7}>No topic telemetry matched filters.</td></tr>
+                  <tr>
+                    <td className="p-6 text-gray-500" colSpan={7}>
+                      No topic telemetry matched filters.
+                    </td>
+                  </tr>
                 )}
               </tbody>
             </table>

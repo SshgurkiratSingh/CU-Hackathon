@@ -444,17 +444,26 @@ export default function DashboardPage() {
             <div className="h-72 w-full">
               {zoneClimateData.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={zoneClimateData} margin={{ left: 8, right: 8 }}>
+                  <BarChart
+                    data={zoneClimateData}
+                    margin={{ left: 8, right: 8 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="zone" fontSize={11} tickLine={false} />
                     <YAxis />
                     <Tooltip />
                     <Bar dataKey="temp" fill="#2563eb" radius={[5, 5, 0, 0]} />
-                    <Bar dataKey="humidity" fill="#06b6d4" radius={[5, 5, 0, 0]} />
+                    <Bar
+                      dataKey="humidity"
+                      fill="#06b6d4"
+                      radius={[5, 5, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (
-                <p className="text-sm text-gray-500">No climate data available.</p>
+                <p className="text-sm text-gray-500">
+                  No climate data available.
+                </p>
               )}
             </div>
           </CardContent>

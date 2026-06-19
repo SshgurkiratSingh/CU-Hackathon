@@ -3,7 +3,7 @@
  * Centralized configuration for all API endpoints and server URLs
  */
 
-const DEFAULT_SERVER_ORIGIN = "http://localhost:2500";
+const DEFAULT_SERVER_ORIGIN = "http://10.49.147.113:2500";
 
 function trimTrailingSlash(value: string): string {
   return value.endsWith("/") ? value.slice(0, -1) : value;
@@ -32,7 +32,7 @@ export const WS_URL =
 export const SERVER_ORIGIN = serverOrigin;
 
 export const apiConfig = {
-  baseUrl: API_BASE_URL,
+  baseUrl: "http://10.49.147.113:2500",
   wsUrl: WS_URL,
   serverOrigin: SERVER_ORIGIN,
 } as const;

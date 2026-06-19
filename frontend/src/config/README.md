@@ -12,7 +12,7 @@ Configure the backend server URL using environment variables in `.env.local`:
 
 ```env
 # Primary server URL (required)
-NEXT_PUBLIC_SERVER_URL=http://localhost:2500
+NEXT_PUBLIC_SERVER_URL=http://10.49.147.113:2500
 
 # Optional: Override API endpoint
 # NEXT_PUBLIC_API_URL=http://localhost:2500/api

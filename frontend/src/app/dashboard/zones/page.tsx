@@ -106,7 +106,14 @@ export default function ZonesManagementPage() {
     zones.forEach((zone) => {
       counts.set(zone.type, (counts.get(zone.type) || 0) + 1);
     });
-    const palette = ["#2563eb", "#7c3aed", "#16a34a", "#d97706", "#dc2626", "#0f766e"];
+    const palette = [
+      "#2563eb",
+      "#7c3aed",
+      "#16a34a",
+      "#d97706",
+      "#dc2626",
+      "#0f766e",
+    ];
     return Array.from(counts.entries()).map(([name, value], index) => ({
       name,
       value,
@@ -236,13 +243,20 @@ export default function ZonesManagementPage() {
             <div className="h-72 w-full">
               {zoneMetricsComparison.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={zoneMetricsComparison} margin={{ left: 8, right: 8 }}>
+                  <BarChart
+                    data={zoneMetricsComparison}
+                    margin={{ left: 8, right: 8 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="zone" fontSize={11} tickLine={false} />
                     <YAxis />
                     <Tooltip />
                     <Bar dataKey="temp" fill="#2563eb" radius={[5, 5, 0, 0]} />
-                    <Bar dataKey="humidity" fill="#06b6d4" radius={[5, 5, 0, 0]} />
+                    <Bar
+                      dataKey="humidity"
+                      fill="#06b6d4"
+                      radius={[5, 5, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (

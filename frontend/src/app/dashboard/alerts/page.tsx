@@ -120,7 +120,9 @@ export default function AlertsPage() {
         <Card>
           <CardHeader>
             <CardTitle>Severity Distribution</CardTitle>
-            <CardDescription>Current alert mix by severity level.</CardDescription>
+            <CardDescription>
+              Current alert mix by severity level.
+            </CardDescription>
           </CardHeader>
           <CardContent>
             <div className="h-72 w-full">
@@ -163,12 +165,19 @@ export default function AlertsPage() {
             <div className="h-72 w-full">
               {zoneUnresolved.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={zoneUnresolved} margin={{ left: 8, right: 8 }}>
+                  <BarChart
+                    data={zoneUnresolved}
+                    margin={{ left: 8, right: 8 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="zone" fontSize={11} tickLine={false} />
                     <YAxis allowDecimals={false} />
                     <Tooltip />
-                    <Bar dataKey="unresolved" fill="#dc2626" radius={[6, 6, 0, 0]} />
+                    <Bar
+                      dataKey="unresolved"
+                      fill="#dc2626"
+                      radius={[6, 6, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               ) : (

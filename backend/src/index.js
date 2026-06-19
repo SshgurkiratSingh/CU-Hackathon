@@ -47,6 +47,13 @@ const PORT = 2500;
 const CORS_ORIGIN = process.env.CORS_ORIGIN || "http://localhost:3000";
 const isProduction = process.env.NODE_ENV === "production";
 
+const MONGOOSE_READY_STATES = {
+  0: "disconnected",
+  1: "connected",
+  2: "connecting",
+  3: "disconnecting",
+};
+
 const allowedOrigins = CORS_ORIGIN.split(",")
   .map((origin) => origin.trim())
   .filter(Boolean);
@@ -103,6 +110,7 @@ const connectDatabase = async () => {
     }
   } catch (error) {
     logger.warn({ error: error.message }, "MongoDB connection failed");
+    throw error;
   }
 };
 
@@ -122,6 +130,19 @@ const parseMqttMessage = (messageBuffer) => {
 
 const storeTelemetryFromMqtt = async (topic, payload, receivedAt) => {
   try {
+    if (mongoose.connection.readyState !== 1) {
+      logger.warn(
+        {
+          topic,
+          readyState: mongoose.connection.readyState,
+          stateLabel:
+            MONGOOSE_READY_STATES[mongoose.connection.readyState] || "unknown",
+        },
+        "Skipping MQTT telemetry persistence because MongoDB is not connected",
+      );
+      return;
+    }
+
     const device = await Device.findOne({ "sensors.mqttTopic": topic }).lean();
     if (!device) {
       logger.debug({ topic, payload }, "No device found for MQTT topic");
@@ -314,6 +335,19 @@ app.use((err, req, res, next) => {
 const startServer = async () => {
   try {
     await connectDatabase();
+
+    mongoose.connection.on("disconnected", () => {
+      logger.warn("MongoDB disconnected");
+    });
+
+    mongoose.connection.on("reconnected", () => {
+      logger.info("MongoDB reconnected");
+    });
+
+    mongoose.connection.on("error", (error) => {
+      logger.error({ error: error.message }, "MongoDB connection error");
+    });
+
     ensureTelemetryIngestionService();
     connectMQTT();
     await initializeServices();

@@ -1,8 +1,8 @@
 # Greenhouse OS - IoT Automation Platform
 
-**Status:** ✅ Phase 1 MVP Complete | **Version:** 1.0.0 | **Date:** February 16, 2026
+**Status:** Phase 1 MVP Complete | **Version:** 1.0.0 | **Date:** February 16, 2026
 
-## 📋 Documentation
+## Documentation
 
 Comprehensive documentation organized by topic:
 
@@ -18,7 +18,7 @@ Comprehensive documentation organized by topic:
 | [API Reference](docs/api/API.md)                       | Complete endpoint documentation    |
 | [Development Guide](docs/development/DEVELOPMENT.md)   | Development and contribution guide |
 
-## 🚀 Quick Start
+## Quick Start
 
 ```bash
 # 1. Clone repository
@@ -39,7 +39,7 @@ npm start
 
 Backend will be available at `http://localhost:3000`
 
-## ✅ Phase 1 Deliverables
+## Phase 1 Deliverables
 
 - **5 Core Services** (750+ lines of code)
 - **11 API Route Modules** (47+ endpoints)
@@ -50,7 +50,7 @@ Backend will be available at `http://localhost:3000`
 - **Comprehensive Logging** and error handling
 - **Production-Ready** backend infrastructure
 
-## 🏗️ Project Structure
+## Project Structure
 
 ```
 CU-Hackathon/
@@ -74,7 +74,7 @@ CU-Hackathon/
 └── README.md               # This file
 ```
 
-## 🛠️ Technology Stack
+## Technology Stack
 
 | Layer          | Technology            |
 | -------------- | --------------------- |
@@ -86,7 +86,7 @@ CU-Hackathon/
 | Authentication | JWT + bcryptjs        |
 | Logging        | Pino                  |
 
-## 📊 API Endpoints
+## API Endpoints
 
 **Total:** 47+ endpoints across 11 route modules
 
@@ -104,16 +104,16 @@ CU-Hackathon/
 
 See [API Reference](docs/api/API.md) for complete documentation.
 
-## 🔐 Security Features
+## Security Features
 
-✅ JWT token-based authentication
-✅ Role-based access control (RBAC)
-✅ Bcryptjs password hashing (10 rounds)
-✅ Input validation on all endpoints
-✅ Secure session management
-✅ MQTT message verification
+- JWT token-based authentication
+- Role-based access control (RBAC)
+- Bcryptjs password hashing (10 rounds)
+- Input validation on all endpoints
+- Secure session management
+- MQTT message verification
 
-## 🧪 Testing
+## Testing
 
 ### Health Check
 
@@ -133,7 +133,7 @@ curl -X POST http://localhost:3000/api/auth/register \
   }'
 ```
 
-## 📝 Development
+## Development
 
 ### For Developers
 
@@ -151,7 +151,7 @@ curl -X POST http://localhost:3000/api/auth/register \
 - Database setup
 - MQTT broker configuration
 
-## 🤝 Contributing
+## Contributing
 
 1. Clone the repository
 2. Create a feature branch
@@ -159,7 +159,7 @@ curl -X POST http://localhost:3000/api/auth/register \
 4. Test thoroughly
 5. Submit pull request
 
-## 📞 Support
+## Support
 
 For issues or questions:
 
@@ -168,7 +168,7 @@ For issues or questions:
 3. Consult [Development Guide](docs/development/DEVELOPMENT.md)
 4. Check backend logs: `tail -f /tmp/backend.log`
 
-## 📄 License
+## License
 
 [Add your license here]
 

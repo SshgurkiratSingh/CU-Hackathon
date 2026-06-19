@@ -2,7 +2,10 @@
 
 import { useState } from "react";
 import {
+  Bot,
+  Database,
   Bell,
+  Cloud,
   Paintbrush,
   Shield,
   SlidersHorizontal,
@@ -37,6 +40,9 @@ export default function SettingsPage() {
   const [draftValues, setDraftValues] = useState<Record<string, string>>({});
 
   const draft = (key: string, fallback: number) =>
+    draftValues[key] ?? String(settings[key] ?? fallback);
+
+  const draftText = (key: string, fallback = "") =>
     draftValues[key] ?? String(settings[key] ?? fallback);
 
   const saveSetting = (key: string, value: unknown) => {
@@ -346,6 +352,277 @@ export default function SettingsPage() {
                 className="h-4 w-4"
               />
             </label>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-xl">
+              <Bot className="h-5 w-5" /> AI Providers
+            </CardTitle>
+            <CardDescription>
+              Configure model providers and default AI routing.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <label className="flex items-center justify-between rounded-md border bg-white p-3 text-sm">
+              <span>Enable Gemini provider</span>
+              <input
+                type="checkbox"
+                checked={Boolean(settings["ai.gemini.enabled"] ?? true)}
+                onChange={(e) =>
+                  saveSetting("ai.gemini.enabled", e.target.checked)
+                }
+                className="h-4 w-4"
+              />
+            </label>
+            <label className="flex items-center justify-between rounded-md border bg-white p-3 text-sm">
+              <span>Enable OpenAI provider</span>
+              <input
+                type="checkbox"
+                checked={Boolean(settings["ai.openai.enabled"] ?? true)}
+                onChange={(e) =>
+                  saveSetting("ai.openai.enabled", e.target.checked)
+                }
+                className="h-4 w-4"
+              />
+            </label>
+            <div>
+              <label className="mb-1 block text-sm text-gray-600">
+                Default AI Provider
+              </label>
+              <Select
+                value={String(settings["ai.defaultProvider"] ?? "gemini")}
+                onChange={(e) =>
+                  saveSetting("ai.defaultProvider", e.target.value)
+                }
+              >
+                <option value="gemini">Gemini</option>
+                <option value="openai">OpenAI</option>
+                <option value="bedrock">AWS Bedrock</option>
+              </Select>
+            </div>
+            <div>
+              <label className="mb-1 block text-sm text-gray-600">
+                Gemini API Key
+              </label>
+              <Input
+                type="password"
+                value={draftText("ai.gemini.apiKey")}
+                onChange={(e) =>
+                  setDraftValues((prev) => ({
+                    ...prev,
+                    "ai.gemini.apiKey": e.target.value,
+                  }))
+                }
+                onBlur={() =>
+                  saveSetting(
+                    "ai.gemini.apiKey",
+                    draftValues["ai.gemini.apiKey"] ?? "",
+                  )
+                }
+                placeholder="AIza..."
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm text-gray-600">
+                OpenAI API Key
+              </label>
+              <Input
+                type="password"
+                value={draftText("ai.openai.apiKey")}
+                onChange={(e) =>
+                  setDraftValues((prev) => ({
+                    ...prev,
+                    "ai.openai.apiKey": e.target.value,
+                  }))
+                }
+                onBlur={() =>
+                  saveSetting(
+                    "ai.openai.apiKey",
+                    draftValues["ai.openai.apiKey"] ?? "",
+                  )
+                }
+                placeholder="sk-..."
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-xl">
+              <Cloud className="h-5 w-5" /> Marketplace Integrations
+            </CardTitle>
+            <CardDescription>
+              Global settings for connectors and external synchronization.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <label className="flex items-center justify-between rounded-md border bg-white p-3 text-sm">
+              <span>Enable marketplace add-ons</span>
+              <input
+                type="checkbox"
+                checked={Boolean(settings["marketplace.enabled"] ?? true)}
+                onChange={(e) =>
+                  saveSetting("marketplace.enabled", e.target.checked)
+                }
+                className="h-4 w-4"
+              />
+            </label>
+            <div>
+              <label className="mb-1 block text-sm text-gray-600">
+                Third-party Aggregator Base URL
+              </label>
+              <Input
+                value={draftText("integration.aggregator.baseUrl")}
+                onChange={(e) =>
+                  setDraftValues((prev) => ({
+                    ...prev,
+                    "integration.aggregator.baseUrl": e.target.value,
+                  }))
+                }
+                onBlur={() =>
+                  saveSetting(
+                    "integration.aggregator.baseUrl",
+                    draftValues["integration.aggregator.baseUrl"] ?? "",
+                  )
+                }
+                placeholder="https://api.vendor.com/v1"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm text-gray-600">
+                Aggregator API Key
+              </label>
+              <Input
+                type="password"
+                value={draftText("integration.aggregator.apiKey")}
+                onChange={(e) =>
+                  setDraftValues((prev) => ({
+                    ...prev,
+                    "integration.aggregator.apiKey": e.target.value,
+                  }))
+                }
+                onBlur={() =>
+                  saveSetting(
+                    "integration.aggregator.apiKey",
+                    draftValues["integration.aggregator.apiKey"] ?? "",
+                  )
+                }
+                placeholder="vendor_key_xxx"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm text-gray-600">
+                Correlator Interval (minutes)
+              </label>
+              <Input
+                value={draft("integration.correlator.intervalMin", 30)}
+                onChange={(e) =>
+                  setDraftValues((prev) => ({
+                    ...prev,
+                    "integration.correlator.intervalMin": e.target.value,
+                  }))
+                }
+                onBlur={() =>
+                  saveSetting(
+                    "integration.correlator.intervalMin",
+                    Number(
+                      draftValues["integration.correlator.intervalMin"] ?? 30,
+                    ),
+                  )
+                }
+                type="number"
+              />
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-xl">
+              <Database className="h-5 w-5" /> Data Retention & Backup
+            </CardTitle>
+            <CardDescription>
+              Manage backup behavior and long-term telemetry retention.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="grid gap-3 md:grid-cols-2">
+            <label className="flex items-center justify-between rounded-md border bg-white p-3 text-sm">
+              <span>Enable AWS Glacier backup</span>
+              <input
+                type="checkbox"
+                checked={Boolean(settings["backup.glacier.enabled"] ?? false)}
+                onChange={(e) =>
+                  saveSetting("backup.glacier.enabled", e.target.checked)
+                }
+                className="h-4 w-4"
+              />
+            </label>
+            <div>
+              <label className="mb-1 block text-sm text-gray-600">
+                Glacier Vault Name
+              </label>
+              <Input
+                value={draftText("backup.glacier.vault")}
+                onChange={(e) =>
+                  setDraftValues((prev) => ({
+                    ...prev,
+                    "backup.glacier.vault": e.target.value,
+                  }))
+                }
+                onBlur={() =>
+                  saveSetting(
+                    "backup.glacier.vault",
+                    draftValues["backup.glacier.vault"] ?? "",
+                  )
+                }
+                placeholder="farm-telemetry-archive"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm text-gray-600">
+                Telemetry Retention (days)
+              </label>
+              <Input
+                value={draft("retention.telemetry.days", 365)}
+                onChange={(e) =>
+                  setDraftValues((prev) => ({
+                    ...prev,
+                    "retention.telemetry.days": e.target.value,
+                  }))
+                }
+                onBlur={() =>
+                  saveSetting(
+                    "retention.telemetry.days",
+                    Number(draftValues["retention.telemetry.days"] ?? 365),
+                  )
+                }
+                type="number"
+              />
+            </div>
+            <div>
+              <label className="mb-1 block text-sm text-gray-600">
+                Snapshot Frequency (hours)
+              </label>
+              <Input
+                value={draft("backup.snapshot.hours", 6)}
+                onChange={(e) =>
+                  setDraftValues((prev) => ({
+                    ...prev,
+                    "backup.snapshot.hours": e.target.value,
+                  }))
+                }
+                onBlur={() =>
+                  saveSetting(
+                    "backup.snapshot.hours",
+                    Number(draftValues["backup.snapshot.hours"] ?? 6),
+                  )
+                }
+                type="number"
+              />
+            </div>
           </CardContent>
         </Card>
       </div>
