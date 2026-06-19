@@ -608,23 +608,4 @@ NEXT_PUBLIC_SERVER_URL=http://localhost:2500
 
 ---
 
-## Support
 
-For issues or questions:
-
-1. Check the [Setup Guide](docs/setup/SETUP.md) for installation problems
-2. Review the [API Reference](docs/api/API.md) for endpoint usage
-3. Consult the [Development Guide](docs/development/DEVELOPMENT.md) for technical questions
-4. Run `verify-system.sh` to check system configuration
-5. View backend logs: `tail -f /tmp/backend.log` or `docker compose logs -f backend`
-
----
-
-## License
-
-MIT License - See [LICENSE](LICENSE) file for details.
-
----
-
-**Last Updated:** June 19, 2026
-**Maintained By:** Greenhouse OS Development Team
