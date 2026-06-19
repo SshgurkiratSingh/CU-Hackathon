@@ -1,7 +1,5 @@
 # Greenhouse OS - IoT Automation Platform
 
-**Status:** Phase 1 MVP Complete | **Version:** 1.0.0 | **Date:** February 16, 2026
-
 An intelligent IoT automation platform that leverages AI-driven decision-making to optimize greenhouse operations. The system monitors environmental conditions across multiple zones and automatically triggers actions to maintain optimal growing conditions.
 
 ---
